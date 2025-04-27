@@ -6,6 +6,7 @@ import { agent, openai, tool, type ChatMessage } from "llamaindex";
 import { thrw } from "thrw";
 import { z } from "zod";
 import { formatTransaction, transactionSchema } from "./formatTransaction";
+import path from "path";
 
 // TODO
 // On every new query, make the model go through a decision tree — what is the
@@ -35,6 +36,10 @@ import { formatTransaction, transactionSchema } from "./formatTransaction";
 const TELEGRAM_BOT_TOKEN =
   process.env.TELEGRAM_BOT_TOKEN ??
   thrw(new Error("TELEGRAM_BOT_TOKEN is not defined"));
+const REPO_PATH =
+  process.env.REPO_PATH ??
+  thrw(new Error("REPO_PATH is not defined"));
+
 const tgBot = new Bot(TELEGRAM_BOT_TOKEN);
 
 const msgCache = new Map<number, Message[]>();
@@ -42,7 +47,7 @@ const promiseCache = new Map<number, Promise<void>>();
 const chatHistories = new Map<number, ChatMessage[]>();
 
 const execAsync = promisify(exec);
-const FILE = "main.beancount";
+const FILE = path.join(REPO_PATH, "main.beancount");
 
 const beanQuery = tool({
   name: "beanQuery",
