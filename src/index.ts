@@ -7,6 +7,7 @@ import { thrw } from "thrw";
 import { z } from "zod";
 import { formatTransaction, transactionSchema } from "./formatTransaction";
 import path from "path";
+import config from "./config";
 
 // TODO
 // On every new query, make the model go through a decision tree — what is the
@@ -33,21 +34,14 @@ import path from "path";
 // reduces complexity of managing all the state neccessary for an LLM agent.
 
 
-const TELEGRAM_BOT_TOKEN =
-  process.env.TELEGRAM_BOT_TOKEN ??
-  thrw(new Error("TELEGRAM_BOT_TOKEN is not defined"));
-const REPO_PATH =
-  process.env.REPO_PATH ??
-  thrw(new Error("REPO_PATH is not defined"));
-
-const tgBot = new Bot(TELEGRAM_BOT_TOKEN);
+const tgBot = new Bot(config.telegrabBotToken);
 
 const msgCache = new Map<number, Message[]>();
 const promiseCache = new Map<number, Promise<void>>();
 const chatHistories = new Map<number, ChatMessage[]>();
 
 const execAsync = promisify(exec);
-const FILE = path.join(REPO_PATH, "main.beancount");
+const FILE = path.join(config.repoPath, "main.beancount");
 
 const beanQuery = tool({
   name: "beanQuery",
