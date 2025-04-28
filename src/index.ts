@@ -3,11 +3,11 @@ import { exec } from "child_process";
 import { promisify } from "util";
 import type { Message } from "grammy/types";
 import { agent, openai, tool, type ChatMessage } from "llamaindex";
-import { thrw } from "thrw";
 import { z } from "zod";
 import { formatTransaction, transactionSchema } from "./formatTransaction";
 import path from "path";
 import config from "./config";
+import { getChatHistory, pushChatHistory } from "./chatHistory";
 
 // TODO
 // On every new query, make the model go through a decision tree — what is the
@@ -16,12 +16,12 @@ import config from "./config";
 // usage patterns. However, after the intent of the user's query is clear, we
 // will provide clear instructions to the model, exact steps it process it needs
 // to follow in order to proceed.
-// 
+//
 // We cannot ask the model this for every message from the user probably? So
 // I think that we might update it no often than once every n seconds, and may
 // be give the model itself call a tool to signify that a re-evaluation of user'
 // s goals and current scenario is needed.
-// 
+//
 // When model is given a scenario, it is moving along a route and can be given
 // tools to proceed along this route, or probably move up the decision chain,
 // if this route has pre-defined steps, which need or may not need clarifying
@@ -33,12 +33,10 @@ import config from "./config";
 // the first regardless of how it behaves along the second. This significantly
 // reduces complexity of managing all the state neccessary for an LLM agent.
 
-
 const tgBot = new Bot(config.telegrabBotToken);
 
 const msgCache = new Map<number, Message[]>();
 const promiseCache = new Map<number, Promise<void>>();
-const chatHistories = new Map<number, ChatMessage[]>();
 
 const execAsync = promisify(exec);
 const FILE = path.join(config.repoPath, "main.beancount");
@@ -104,7 +102,7 @@ do not include 'from entries' or any file name in the query. returns tabular out
 
 const appendValidatedEntry = tool({
   name: "addTransaction",
-description: `appends a single fully-formed beancount transaction to the ledger.
+  description: `appends a single fully-formed beancount transaction to the ledger.
 
 requirements:
  * valid date in yyyy-mm-dd
@@ -244,16 +242,14 @@ function tryAnswerMessages(chatId: number) {
 
   msgCache.delete(chatId);
   const newPromise = new Promise<void>(async (resolve) => {
-    const persistedHistory =
-      chatHistories.get(chatId) ?? chatHistories.set(chatId, []).get(chatId)!;
-    persistedHistory.push(...cache.map(tgToChatMessage));
+    await pushChatHistory(chatId, ...cache.map(tgToChatMessage));
 
     const agentHistory = [
       {
         content: await getSystemPrompt(),
         role: "system",
       } as const,
-      ...persistedHistory,
+      ...(await getChatHistory(chatId)),
     ];
     console.log("chatHistory", agentHistory);
 
@@ -264,7 +260,7 @@ function tryAnswerMessages(chatId: number) {
     console.log("res", res);
 
     const botMessage = (res.data as any).result;
-    persistedHistory.push({
+    pushChatHistory(chatId, {
       content: botMessage,
       role: "assistant",
     });
