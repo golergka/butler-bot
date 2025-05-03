@@ -5,9 +5,13 @@
   "private": true,
   "scripts": {
     "start": "bun src/index.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "lint:fix": "biome check . --write",
+    "format": "biome format . --write"
   },
   "devDependencies": {
+    "@biomejs/biome": "1.9.4",
     "@types/bun": "latest"
   },
   "peerDependencies": {
@@ -15,6 +19,8 @@
   },
   "dependencies": {
     "@llamaindex/openai": "^0.3.4",
+    "biome": "^0.3.3",
+    "effect": "^3.14.18",
     "grammy": "^1.36.1",
     "llamaindex": "^0.10.2",
     "thrw": "^1.1.2",

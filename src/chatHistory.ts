@@ -1,9 +1,9 @@
-import { type ChatMessage } from "llamaindex";
+import type { ChatMessage } from "llamaindex";
 
 const chatHistories = new Map<number, ChatMessage[]>();
 
 export async function getChatHistory(
-  chatId: number
+  chatId: number,
 ): Promise<readonly ChatMessage[]> {
   return chatHistories.get(chatId) ?? [];
 }

@@ -19,11 +19,11 @@ export const transactionSchema = z.object({
 
 // formatting fn
 export function formatTransaction(
-  txn: z.infer<typeof transactionSchema>
+  txn: z.infer<typeof transactionSchema>,
 ): string {
   const { date, description, postings } = txn;
 
-  let lines: string[] = [];
+  const lines: string[] = [];
   lines.push(`${date} * "${description}"`);
 
   for (const p of postings) {

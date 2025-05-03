@@ -1,10 +1,12 @@
+import { exec } from "node:child_process";
+import path from "node:path";
+import { promisify } from "node:util";
+import { Effect, pipe } from "effect";
 import { agent, openai, tool } from "llamaindex";
 import { z } from "zod";
-import { formatTransaction, transactionSchema } from "./formatTransaction";
-import { promisify } from "util";
-import path from "path";
-import { exec } from "child_process";
 import config from "./config";
+import { formatTransaction, transactionSchema } from "./formatTransaction";
+import shExec from "./shExec";
 
 const execAsync = promisify(exec);
 const FILE = path.join(config.repoPath, "main.beancount");
@@ -56,15 +58,9 @@ do not include 'from entries' or any file name in the query. returns tabular out
       .replace(/"/g, '\\"') // escape quotes for shell
       .trim();
 
-    const cmd = `echo "${sanitizedQuery}" | bean-query ${FILE}`;
-    console.log("query", cmd);
-    try {
-      const { stdout, stderr } = await execAsync(cmd);
-      console.log("query stdout", stdout, stderr);
-      return stdout || stderr || "no output";
-    } catch (e: any) {
-      return `ERROR:\n${e.stderr || e.message}`;
-    }
+    return Effect.runPromise(
+      shExec(`echo "${sanitizedQuery}" | bean-query ${FILE}`),
+    );
   },
 });
 
@@ -84,45 +80,40 @@ if formatting or validation fails, the transaction will NOT be added.`,
   parameters: transactionSchema,
   execute: async (transaction) => {
     const entryText = formatTransaction(transaction);
-    const cleanText = entryText.trim() + "\n";
+    const cleanText = `${entryText.trim()}\n`;
     const tmpFile = `${FILE}.bak`;
     const escapedText = cleanText.replace(/"/g, '\\"');
     const appendCmd = `echo "\n\n${escapedText}" >> ${FILE}`;
     console.log("transaction\n", cleanText);
 
-    try {
-      // backup the file
-      await execAsync(`cp ${FILE} ${tmpFile}`);
+    await Effect.runPromise(shExec(`cp ${FILE} ${tmpFile}`));
 
-      // append the transaction
-      await execAsync(appendCmd);
-
-      // format the file
-      await execAsync(`bean-format ${FILE}`);
-
-      // validate
-      await execAsync(`bean-check ${FILE}`);
-
-      return `entry added successfully (${cleanText.split("\n").length} lines)`;
-    } catch (e: any) {
-      console.log("error", e);
-      // restore the original file
-      await execAsync(`mv ${tmpFile} ${FILE}`);
-      return `ERROR: invalid transaction. entry was not added.\n\n${
-        e.stderr || e.message
-      }`;
-    } finally {
-      // cleanup in case validation succeeded and tmp wasn't restored
-      try {
-        await execAsync(`rm -f ${tmpFile}`);
-      } catch (_) {}
-    }
+    return Effect.runPromise(
+      pipe(
+        shExec(appendCmd),
+        Effect.flatMap(() => shExec(`bean-format ${FILE}`)),
+        Effect.flatMap(() => shExec(`bean-check ${FILE}`)),
+        Effect.map(
+          () =>
+            `entry added successfully (${cleanText.split("\n").length} lines)`,
+        ),
+        Effect.catchAll((e) =>
+          pipe(
+            shExec(`mv ${tmpFile} ${FILE}`),
+            Effect.map(
+              () => `ERROR: invalid transaction. entry was not added.\n\n${e}`,
+            ),
+          ),
+        ),
+        Effect.tap(() => shExec(`rm -f ${tmpFile}`)),
+      ),
+    );
   },
 });
 
 const getPrompt = async () => {
   const { stdout: accountList } = await execAsync(
-    `echo "select distinct(account) order by account" | bean-query ${FILE}`
+    `echo "select distinct(account) order by account" | bean-query ${FILE}`,
   );
   const { stdout: lastBeancountLines } = await execAsync(`tail -n 100 ${FILE}`);
 
