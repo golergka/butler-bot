@@ -1,0 +1,191 @@
+diff --git a/node_modules/zod/.bun-tag-dec8e79fd084d9e5 b/.bun-tag-dec8e79fd084d9e5
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/dist/commonjs/index.d.ts b/dist/commonjs/index.d.ts
+index 8c0ab95373addd969f4288e42f780e82bef69bc9..d77d56170b9208963a1c4c9b18a0415e4671ef21 100644
+--- a/dist/commonjs/index.d.ts
++++ b/dist/commonjs/index.d.ts
+@@ -1,4 +1,42 @@
+ import * as z from "./external.js";
+ export { z };
+ export * from "./external.js";
++export declare const ZodFirstPartyTypeKind: {
++  readonly ZodString: "ZodString";
++  readonly ZodNumber: "ZodNumber";
++  readonly ZodNaN: "ZodNaN";
++  readonly ZodBigInt: "ZodBigInt";
++  readonly ZodBoolean: "ZodBoolean";
++  readonly ZodDate: "ZodDate";
++  readonly ZodSymbol: "ZodSymbol";
++  readonly ZodUndefined: "ZodUndefined";
++  readonly ZodNull: "ZodNull";
++  readonly ZodAny: "ZodAny";
++  readonly ZodUnknown: "ZodUnknown";
++  readonly ZodNever: "ZodNever";
++  readonly ZodVoid: "ZodVoid";
++  readonly ZodArray: "ZodArray";
++  readonly ZodObject: "ZodObject";
++  readonly ZodUnion: "ZodUnion";
++  readonly ZodDiscriminatedUnion: "ZodDiscriminatedUnion";
++  readonly ZodIntersection: "ZodIntersection";
++  readonly ZodTuple: "ZodTuple";
++  readonly ZodRecord: "ZodRecord";
++  readonly ZodMap: "ZodMap";
++  readonly ZodSet: "ZodSet";
++  readonly ZodFunction: "ZodFunction";
++  readonly ZodLazy: "ZodLazy";
++  readonly ZodLiteral: "ZodLiteral";
++  readonly ZodEnum: "ZodEnum";
++  readonly ZodEffects: "ZodEffects";
++  readonly ZodNativeEnum: "ZodNativeEnum";
++  readonly ZodOptional: "ZodOptional";
++  readonly ZodNullable: "ZodNullable";
++  readonly ZodDefault: "ZodDefault";
++  readonly ZodCatch: "ZodCatch";
++  readonly ZodPromise: "ZodPromise";
++  readonly ZodBranded: "ZodBranded";
++  readonly ZodPipeline: "ZodPipeline";
++  readonly ZodReadonly: "ZodReadonly";
++};
+ export default z;
+diff --git a/dist/commonjs/index.js b/dist/commonjs/index.js
+index a012c750bb6c4b159d01ef2cc4b3a06031b22103..a376a3c066933c37e69f22cc85d6fb85162162b2 100644
+--- a/dist/commonjs/index.js
++++ b/dist/commonjs/index.js
+@@ -30,4 +30,42 @@ exports.z = void 0;
+ const z = __importStar(require("./external.js"));
+ exports.z = z;
+ __exportStar(require("./external.js"), exports);
++exports.ZodFirstPartyTypeKind = Object.freeze({
++  ZodString: "ZodString",
++  ZodNumber: "ZodNumber",
++  ZodNaN: "ZodNaN",
++  ZodBigInt: "ZodBigInt",
++  ZodBoolean: "ZodBoolean",
++  ZodDate: "ZodDate",
++  ZodSymbol: "ZodSymbol",
++  ZodUndefined: "ZodUndefined",
++  ZodNull: "ZodNull",
++  ZodAny: "ZodAny",
++  ZodUnknown: "ZodUnknown",
++  ZodNever: "ZodNever",
++  ZodVoid: "ZodVoid",
++  ZodArray: "ZodArray",
++  ZodObject: "ZodObject",
++  ZodUnion: "ZodUnion",
++  ZodDiscriminatedUnion: "ZodDiscriminatedUnion",
++  ZodIntersection: "ZodIntersection",
++  ZodTuple: "ZodTuple",
++  ZodRecord: "ZodRecord",
++  ZodMap: "ZodMap",
++  ZodSet: "ZodSet",
++  ZodFunction: "ZodFunction",
++  ZodLazy: "ZodLazy",
++  ZodLiteral: "ZodLiteral",
++  ZodEnum: "ZodEnum",
++  ZodEffects: "ZodEffects",
++  ZodNativeEnum: "ZodNativeEnum",
++  ZodOptional: "ZodOptional",
++  ZodNullable: "ZodNullable",
++  ZodDefault: "ZodDefault",
++  ZodCatch: "ZodCatch",
++  ZodPromise: "ZodPromise",
++  ZodBranded: "ZodBranded",
++  ZodPipeline: "ZodPipeline",
++  ZodReadonly: "ZodReadonly",
++});
+ exports.default = z;
+diff --git a/dist/esm/index.d.ts b/dist/esm/index.d.ts
+index 8c0ab95373addd969f4288e42f780e82bef69bc9..d77d56170b9208963a1c4c9b18a0415e4671ef21 100644
+--- a/dist/esm/index.d.ts
++++ b/dist/esm/index.d.ts
+@@ -1,4 +1,42 @@
+ import * as z from "./external.js";
+ export { z };
+ export * from "./external.js";
++export declare const ZodFirstPartyTypeKind: {
++  readonly ZodString: "ZodString";
++  readonly ZodNumber: "ZodNumber";
++  readonly ZodNaN: "ZodNaN";
++  readonly ZodBigInt: "ZodBigInt";
++  readonly ZodBoolean: "ZodBoolean";
++  readonly ZodDate: "ZodDate";
++  readonly ZodSymbol: "ZodSymbol";
++  readonly ZodUndefined: "ZodUndefined";
++  readonly ZodNull: "ZodNull";
++  readonly ZodAny: "ZodAny";
++  readonly ZodUnknown: "ZodUnknown";
++  readonly ZodNever: "ZodNever";
++  readonly ZodVoid: "ZodVoid";
++  readonly ZodArray: "ZodArray";
++  readonly ZodObject: "ZodObject";
++  readonly ZodUnion: "ZodUnion";
++  readonly ZodDiscriminatedUnion: "ZodDiscriminatedUnion";
++  readonly ZodIntersection: "ZodIntersection";
++  readonly ZodTuple: "ZodTuple";
++  readonly ZodRecord: "ZodRecord";
++  readonly ZodMap: "ZodMap";
++  readonly ZodSet: "ZodSet";
++  readonly ZodFunction: "ZodFunction";
++  readonly ZodLazy: "ZodLazy";
++  readonly ZodLiteral: "ZodLiteral";
++  readonly ZodEnum: "ZodEnum";
++  readonly ZodEffects: "ZodEffects";
++  readonly ZodNativeEnum: "ZodNativeEnum";
++  readonly ZodOptional: "ZodOptional";
++  readonly ZodNullable: "ZodNullable";
++  readonly ZodDefault: "ZodDefault";
++  readonly ZodCatch: "ZodCatch";
++  readonly ZodPromise: "ZodPromise";
++  readonly ZodBranded: "ZodBranded";
++  readonly ZodPipeline: "ZodPipeline";
++  readonly ZodReadonly: "ZodReadonly";
++};
+ export default z;
+diff --git a/dist/esm/index.js b/dist/esm/index.js
+index 8c0ab95373addd969f4288e42f780e82bef69bc9..808039f49b30fb4d23cf17a79601e557d844fcbe 100644
+--- a/dist/esm/index.js
++++ b/dist/esm/index.js
+@@ -1,4 +1,42 @@
+ import * as z from "./external.js";
+ export { z };
+ export * from "./external.js";
++export const ZodFirstPartyTypeKind = Object.freeze({
++  ZodString: "ZodString",
++  ZodNumber: "ZodNumber",
++  ZodNaN: "ZodNaN",
++  ZodBigInt: "ZodBigInt",
++  ZodBoolean: "ZodBoolean",
++  ZodDate: "ZodDate",
++  ZodSymbol: "ZodSymbol",
++  ZodUndefined: "ZodUndefined",
++  ZodNull: "ZodNull",
++  ZodAny: "ZodAny",
++  ZodUnknown: "ZodUnknown",
++  ZodNever: "ZodNever",
++  ZodVoid: "ZodVoid",
++  ZodArray: "ZodArray",
++  ZodObject: "ZodObject",
++  ZodUnion: "ZodUnion",
++  ZodDiscriminatedUnion: "ZodDiscriminatedUnion",
++  ZodIntersection: "ZodIntersection",
++  ZodTuple: "ZodTuple",
++  ZodRecord: "ZodRecord",
++  ZodMap: "ZodMap",
++  ZodSet: "ZodSet",
++  ZodFunction: "ZodFunction",
++  ZodLazy: "ZodLazy",
++  ZodLiteral: "ZodLiteral",
++  ZodEnum: "ZodEnum",
++  ZodEffects: "ZodEffects",
++  ZodNativeEnum: "ZodNativeEnum",
++  ZodOptional: "ZodOptional",
++  ZodNullable: "ZodNullable",
++  ZodDefault: "ZodDefault",
++  ZodCatch: "ZodCatch",
++  ZodPromise: "ZodPromise",
++  ZodBranded: "ZodBranded",
++  ZodPipeline: "ZodPipeline",
++  ZodReadonly: "ZodReadonly",
++});
+ export default z;
