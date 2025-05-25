@@ -1,7 +1,8 @@
 import { Bot } from "grammy";
 import type { Message } from "grammy/types";
-import type { ChatMessage } from "llamaindex";
-import beancounterAgent from "./beancounterAgent";
+import OpenAI from "openai";
+import { runAgent } from "./agent";
+import beancounterAgent, { type BeanSchema } from "./beancounterAgent";
 import { getChatHistory, pushChatHistory } from "./chatHistory";
 import config from "./config";
 
@@ -34,43 +35,70 @@ const tgBot = new Bot(config.telegrabBotToken);
 const msgCache = new Map<number, Message[]>();
 const promiseCache = new Map<number, Promise<void>>();
 
-function tgToChatMessage(tgMessage: Message): ChatMessage {
-  const content = tgMessage.text ?? (tgMessage.caption as string);
-  const name = tgMessage.from?.first_name ?? tgMessage.from?.username;
-  const date = tgMessage.date;
+function tgToChatMessage(
+  tgMessage: Message,
+): OpenAI.Responses.ResponseInputItem {
+  const contentLines = [];
+  if (tgMessage.caption) {
+    contentLines.push(tgMessage.caption);
+  }
+  if (tgMessage.text) {
+    contentLines.push(tgMessage.text);
+  } else {
+    contentLines.push("(no text)");
+  }
+
+  if (
+    tgMessage.from?.first_name ||
+    tgMessage.from?.last_name ||
+    tgMessage.from?.username
+  ) {
+    const fromLine = ["From:"];
+    if (tgMessage.from?.first_name) {
+      fromLine.push(tgMessage.from.first_name);
+    }
+    if (tgMessage.from?.last_name) {
+      fromLine.push(tgMessage.from.last_name);
+    }
+    if (tgMessage.from?.username) {
+      fromLine.push(`@${tgMessage.from.username}`);
+    }
+    contentLines.push(fromLine.join(" "));
+  }
+
+  contentLines.push(
+    `Date: ${new Date(tgMessage.date * 1000).toLocaleString("en-US")}`,
+  );
+
   return {
-    content,
+    content: contentLines.join("\n"),
     role: "user",
-    options: { name, date },
   };
 }
 
 async function answerMessages(chatId: number, messages: Message[]) {
   await pushChatHistory(chatId, ...messages.map(tgToChatMessage));
 
-  const agentHistory = [
-    {
-      content: await beancounterAgent.getPrompt(),
-      role: "system",
-    } as const,
-    ...(await getChatHistory(chatId)),
-  ];
+  const agentHistory = await getChatHistory(chatId);
   console.log("chatHistory", agentHistory);
 
-  const res = await beancounterAgent.agent.run("Talk with the user", {
-    chatHistory: agentHistory,
-  });
+  const client = new OpenAI();
+
+  const res = await runAgent<BeanSchema>(
+    client,
+    agentHistory,
+    beancounterAgent.getPrompt,
+    beancounterAgent.getTools,
+  );
 
   console.log("res", res);
 
-  // biome-ignore lint/suspicious/noExplicitAny: `take care of openai types later`
-  const botMessage = (res.data as any).result;
   pushChatHistory(chatId, {
-    content: botMessage,
+    content: res,
     role: "assistant",
   });
 
-  void tgBot.api.sendMessage(chatId, botMessage);
+  void tgBot.api.sendMessage(chatId, res);
 }
 
 function tryAnswerMessages(chatId: number) {

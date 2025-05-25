@@ -1,16 +1,17 @@
 import type { ChatMessage } from "llamaindex";
+import type OpenAI from "openai";
 
-const chatHistories = new Map<number, ChatMessage[]>();
+const chatHistories = new Map<number, OpenAI.Responses.ResponseInputItem[]>();
 
 export async function getChatHistory(
   chatId: number,
-): Promise<readonly ChatMessage[]> {
+): Promise<readonly OpenAI.Responses.ResponseInputItem[]> {
   return chatHistories.get(chatId) ?? [];
 }
 
 export async function pushChatHistory(
   chatId: number,
-  ...messages: ChatMessage[]
+  ...messages: OpenAI.Responses.ResponseInputItem[]
 ): Promise<void> {
   const chatHistory = await getChatHistory(chatId);
   chatHistories.set(chatId, [...chatHistory, ...messages]);

@@ -2,8 +2,9 @@ import { exec } from "node:child_process";
 import path from "node:path";
 import { promisify } from "node:util";
 import { Effect, pipe } from "effect";
-import { agent, openai, tool } from "llamaindex";
+import { agent, openai } from "llamaindex";
 import { z } from "zod";
+import { type ToolsSchema, tool, toolsSchema } from "./agent";
 import config from "./config";
 import { formatTransaction, transactionSchema } from "./formatTransaction";
 import shExec from "./shExec";
@@ -48,10 +49,10 @@ where year = 2023 and account ~ "Income"
 group by quarter
 
 do not include 'from entries' or any file name in the query. returns tabular output.`,
-  parameters: z.object({
+  schema: z.object({
     query: z.string().describe("the SQL-like beancount query to execute"),
   }),
-  execute: async ({ query }) => {
+  call({ query }) {
     // defensive fix: remove 'from entries' or filename if agent hallucinated it
     const sanitizedQuery = query
       .replace(/from\s+\w+/gi, "") // strips things like 'from entries' or 'from main'
@@ -64,7 +65,7 @@ do not include 'from entries' or any file name in the query. returns tabular out
   },
 });
 
-const appendValidatedEntry = tool({
+const addTransaction = tool({
   name: "addTransaction",
   description: `appends a single fully-formed beancount transaction to the ledger.
 
@@ -77,8 +78,8 @@ requirements:
  * optional currency conversion via "@"/"@@" with second amount
 
 if formatting or validation fails, the transaction will NOT be added.`,
-  parameters: transactionSchema,
-  execute: async (transaction) => {
+  schema: transactionSchema,
+  async call(transaction) {
     const entryText = formatTransaction(transaction);
     const cleanText = `${entryText.trim()}\n`;
     const tmpFile = `${FILE}.bak`;
@@ -178,10 +179,19 @@ ${lastBeancountLines}
 `;
 };
 
+export type BeanSchema = {
+  beanQuery: {
+    query: string;
+  };
+  addTransaction: z.infer<typeof transactionSchema>;
+};
+
+const beanTools: ToolsSchema<BeanSchema> = {
+  beanQuery,
+  addTransaction,
+};
+
 export default {
   getPrompt,
-  agent: agent({
-    tools: [beanQuery, appendValidatedEntry],
-    llm: openai({ model: "gpt-4o-mini" }),
-  }),
+  getTools: () => beanTools,
 };
