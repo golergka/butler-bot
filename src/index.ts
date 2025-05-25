@@ -30,7 +30,7 @@ import config from "./config";
 // the first regardless of how it behaves along the second. This significantly
 // reduces complexity of managing all the state neccessary for an LLM agent.
 
-const tgBot = new Bot(config.telegrabBotToken);
+const tgBot = new Bot(config.telegramBotToken);
 
 const msgCache = new Map<number, Message[]>();
 const promiseCache = new Map<number, Promise<void>>();
