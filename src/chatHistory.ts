@@ -1,4 +1,3 @@
-import type { ChatMessage } from "llamaindex";
 import type OpenAI from "openai";
 
 const chatHistories = new Map<number, OpenAI.Responses.ResponseInputItem[]>();
