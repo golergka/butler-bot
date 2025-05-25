@@ -14,7 +14,8 @@
   "devDependencies": {
     "@biomejs/biome": "1.9.4",
     "@types/bun": "latest",
-    "husky": "^9.1.7"
+    "husky": "^9.1.7",
+    "openai-api-mock": "^0.1.32"
   },
   "peerDependencies": {
     "typescript": "^5"
